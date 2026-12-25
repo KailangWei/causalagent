@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "causalagent"
+dynamic = ["version"]
+description = "Verification-driven agentic framework for reliable causal inference and decision-making"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+keywords = ["causal inference", "causal discovery", "LLM agents", "verification",
+            "falsification", "covariate adjustment", "treatment effects"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "scikit-learn>=1.3",
+  "pandas>=1.5",
+]
+
+[project.optional-dependencies]
+discovery = ["causal-learn>=0.1.3.8"]
+datasets = ["pgmpy>=0.1.24", "causaldata>=0.1.4"]
+graphs = ["networkx>=3.0"]
+experiments = ["causalagent[discovery,datasets]", "matplotlib>=3.7"]
+dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.4", "networkx>=3.0", "build>=1.0"]
+all = ["causalagent[discovery,datasets,graphs,experiments,dev]"]
+
+[project.scripts]
+causalagent = "causalagent.cli:main"
+
+[tool.hatch.version]
+path = "src/causalagent/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/causalagent"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/causalagent", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+  "slow: long-running tests",
+  "network: tests that download public data (skipped when offline)",
+]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+ignore = ["E741", "B905", "E731", "B023"]
+
+[tool.ruff.lint.per-file-ignores]
+"experiments/**" = ["E402", "E401", "E501", "E701", "E702", "B007", "F841", "UP031", "NPY002"]
+"tests/*" = ["B011"]
+
+[tool.coverage.run]
+source = ["causalagent"]
+branch = true
+
+[tool.coverage.report]
+skip_empty = true
+exclude_lines = ["pragma: no cover", "if __name__ == .__main__.:"]
